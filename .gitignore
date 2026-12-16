@@ -1,0 +1,80 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Local databases and backups
+/database/*.db
+/database/*.sqlite
+/database/*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+*.bak
+*.backup
+
+# Uploaded and temporary files
+uploads/
+storage/
+temp/
+tmp/
+logs/
+*.log
+
+# Generated frontend files
+node_modules/
+dist/
+build/
+
+# Android generated files
+.gradle/
+*/build/
+*.apk
+*.aab
+
+# IDE and operating system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Backup archives
+*.tar
+*.tar.gz
+backups/
+
+# Temporary repair snapshots
+*.before-*
+
+# Generated Android build outputs
+desktop/src-tauri/gen/android/.gradle/
+desktop/src-tauri/gen/android/.tauri/
+desktop/src-tauri/gen/android/**/build/
+desktop/src-tauri/gen/android/app/src/main/assets/
+desktop/src-tauri/gen/android/app/src/main/jniLibs/
+desktop/src-tauri/gen/android/app/src/main/java/com/novaai/desktop/generated/

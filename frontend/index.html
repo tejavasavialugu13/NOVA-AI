@@ -1,0 +1,3403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="NOVA AI - Your personal AI assistant">
+<title>NOVA AI 2.0</title>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #080808;
+    --sidebar: #0d0d0d;
+    --panel: #141414;
+    --panel2: #202020;
+    --border: #303030;
+    --text: #f5f5f5;
+    --muted: #999999;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    color: var(--text);
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+button:hover {
+    background: #303030;
+    border-color: #777;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+.app {
+    display: flex;
+    width: 100%;
+    height: 100dvh;
+}
+
+.sidebar {
+    width: 265px;
+    min-width: 265px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 15px;
+    gap: 12px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    padding: 5px 8px 22px;
+}
+
+.logo-symbol {
+    color: white;
+}
+
+.primary {
+    background: white;
+    color: black;
+    border-color: white;
+    font-weight: 700;
+}
+
+.primary:hover {
+    background: #ddd;
+    color: black;
+}
+
+.side-button {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+}
+
+.side-button:hover {
+    background: #202020;
+}
+
+.section-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin: 20px 5px 5px;
+    text-transform: uppercase;
+}
+
+.chat-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.chat-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 5px;
+}
+
+.chat-open {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+    color: #ccc;
+}
+
+.chat-open.active {
+    background: #252525;
+    border-color: #444;
+    color: white;
+}
+
+.delete-chat {
+    padding: 7px 10px;
+    background: transparent;
+    border-color: transparent;
+}
+
+.sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 15px 5px 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    min-height: 65px;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #0a0a0a;
+}
+
+.topbar-brand {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.topbar-subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-left: 9px;
+}
+
+.top-status {
+    font-size: 12px;
+    color: #ddd;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+select {
+    background: #191919;
+    color: white;
+    border: 1px solid #393939;
+    padding: 9px;
+    border-radius: 8px;
+    max-width: 180px;
+}
+
+.chat-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 30px 20px;
+    scroll-behavior: smooth;
+}
+
+.welcome {
+    text-align: center;
+    margin: 14vh auto 0;
+    max-width: 650px;
+}
+
+.welcome h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    letter-spacing: -1.5px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 35px;
+}
+
+.suggestion {
+    text-align: left;
+    padding: 15px;
+    background: #121212;
+    border: 1px solid #303030;
+    color: #ddd;
+}
+
+.message {
+    max-width: 900px;
+    margin: 20px auto;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.avatar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #292929;
+    border: 1px solid #444;
+    font-weight: bold;
+}
+
+.message.user .avatar {
+    background: white;
+    color: black;
+}
+
+.bubble {
+    min-width: 0;
+    max-width: 100%;
+    padding: 14px 17px;
+    background: #151515;
+    border: 1px solid #303030;
+    border-radius: 5px 14px 14px 14px;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.message.user .bubble {
+    background: #222;
+}
+
+.bubble pre {
+    overflow-x: auto;
+    background: #080808;
+    border: 1px solid #333;
+    padding: 13px;
+    border-radius: 9px;
+}
+
+.bubble code {
+    font-family: monospace;
+}
+
+.bubble :not(pre) > code {
+    background: #303030;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.bubble img {
+    max-width: 100%;
+}
+
+.message-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.message-actions button {
+    font-size: 11px;
+    padding: 5px 9px;
+}
+
+.composer-wrap {
+    padding: 10px 20px 8px;
+    background: #0a0a0a;
+    border-top: 1px solid var(--border);
+}
+
+.attachments {
+    max-width: 970px;
+    margin: 5px auto 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.attachments input[type="file"] {
+    display: none;
+}
+
+.attachment-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: #ccc;
+    background: #202020;
+    border: 1px solid #383838;
+    border-radius: 20px;
+    padding: 6px 10px;
+    margin: 3px;
+}
+
+.attachment-name button {
+    padding: 1px 5px;
+    border: none;
+    background: transparent;
+}
+
+.pdf-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.camera-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.composer {
+    max-width: 970px;
+    margin: auto;
+    background: #151515;
+    border: 1px solid #444;
+    border-radius: 15px;
+    padding: 9px;
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+}
+
+.composer:focus-within {
+    border-color: #888;
+}
+
+.composer textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    max-height: 150px;
+    resize: none;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    padding: 10px;
+    line-height: 1.5;
+}
+
+.composer textarea::placeholder {
+    color: #777;
+}
+
+.composer button {
+    white-space: nowrap;
+}
+
+.bottom-status {
+    text-align: center;
+    color: #777;
+    font-size: 10px;
+    padding-top: 8px;
+    min-height: 22px;
+}
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #000c;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.overlay.show {
+    display: flex;
+}
+
+.modal {
+    width: min(700px, 100%);
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #111;
+    border: 1px solid #444;
+    border-radius: 15px;
+    padding: 22px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.modal-header h2 {
+    font-size: 21px;
+}
+
+.modal-description {
+    color: #999;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.memory-form {
+    display: grid;
+    grid-template-columns: 1fr 140px auto;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.memory-form input,
+.memory-form select,
+.memory-search {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    background: #191919;
+    border: 1px solid #393939;
+    border-radius: 8px;
+    color: white;
+}
+
+.memory-item {
+    padding: 14px 0;
+    border-top: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.memory-item p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.memory-actions {
+    display: flex;
+    gap: 5px;
+    align-items: flex-start;
+}
+
+.muted {
+    color: #999;
+    font-size: 11px;
+}
+
+.camera-modal {
+    width: min(760px, 100%);
+}
+
+.camera-preview {
+    width: 100%;
+    min-height: 250px;
+    background: #050505;
+    border: 1px solid #333;
+    border-radius: 12px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    margin: 15px 0;
+}
+
+.camera-preview video {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    background: #050505;
+}
+
+.camera-placeholder {
+    color: #aaa;
+    padding: 35px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.camera-error {
+    color: #ccc;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    padding: 15px;
+}
+
+.camera-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.camera-help {
+    font-size: 11px;
+    color: #888;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.status-error {
+    color: #ddd;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .topbar {
+        padding: 10px;
+    }
+}
+
+@media(max-width:650px) {
+    .sidebar {
+        width: 65px;
+        min-width: 65px;
+        padding: 12px 6px;
+    }
+
+    .logo {
+        font-size: 17px;
+        padding: 5px 0;
+        text-align: center;
+    }
+
+    .side-button,
+    .section-label,
+    .chat-list,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .sidebar .primary {
+        font-size: 0;
+        padding: 10px 5px;
+    }
+
+    .sidebar .primary::after {
+        content: "+";
+        font-size: 20px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .top-actions {
+        width: 100%;
+    }
+
+    .top-actions select {
+        max-width: 160px;
+        font-size: 11px;
+    }
+
+    .chat-area {
+        padding: 12px 8px;
+    }
+
+    .welcome h1 {
+        font-size: 32px;
+    }
+
+    .suggestions {
+        grid-template-columns: 1fr;
+    }
+
+    .composer-wrap {
+        padding: 7px;
+    }
+
+    .composer {
+        gap: 4px;
+        padding: 5px;
+    }
+
+    .composer button {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .memory-form {
+        grid-template-columns: 1fr;
+    }
+
+    .message {
+        gap: 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-symbol">N</span> NOVA
+        </div>
+
+        <button class="primary" onclick="newChat()">
+            ＋ New Chat
+        </button>
+
+        <button class="side-button" onclick="openMemories()">
+            Memory Management
+        </button>
+
+        <button class="side-button" onclick="exportChat('txt')">
+            Export TXT
+        </button>
+
+        <button class="side-button" onclick="exportChat('pdf')">
+            Export PDF
+        </button>
+
+        <div class="section-label">Recent conversations</div>
+
+        <div class="chat-list" id="chatList">
+            Loading chats...
+        </div>
+
+        <div class="sidebar-footer">
+            NOVA AI · Local Assistant
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <span class="topbar-brand">NOVA</span>
+                <span class="topbar-subtitle">Personal AI Assistant</span>
+                <div class="top-status" id="systemStatus">
+                    NOVA System Connecting...
+                </div>
+            </div>
+
+            <div class="top-actions">
+
+                <select id="language" title="Response language"
+                        aria-label="Response language">
+                    <option value="auto">Auto Detect</option>
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ta">தமிழ்</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                    <option value="ml">മലയാളം</option>
+                </select>
+
+            </div>
+
+        </header>
+
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+
+                <h1>Hello, I'm NOVA.</h1>
+
+                <p>
+                    Your personal AI assistant. Ready to help you learn,
+                    code and create.
+                </p>
+
+                <div class="suggestions">
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('Explain artificial intelligence simply.')">
+                        Explain something
+                    </button>
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('Help me write a Python program.')">
+                        Write code
+                    </button>
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('Help me plan a project.')">
+                        Build a project
+                    </button>
+
+                    <button class="suggestion"
+                            onclick="useSuggestion('Teach me something interesting.')">
+                        Learn something
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="composer-wrap">
+
+            <div class="attachments">
+
+                <button type="button"
+                        class="pdf-button"
+                        onclick="document.getElementById('documentInput').click()">
+                    ＋ PDF Document
+                </button>
+
+                <input type="file"
+                       id="documentInput"
+                       accept=".pdf,application/pdf"
+                       onchange="uploadDocument()"
+                       hidden>
+
+                <button type="button"
+                        class="camera-button"
+                        onclick="openCamera()">
+                    Camera
+                </button>
+
+                <div id="attachmentList"></div>
+
+            </div>
+
+            <div class="composer">
+
+                <button id="micButton"
+                        type="button"
+                        onclick="toggleMic()"
+                        title="Voice input">
+                    Mic
+                </button>
+
+                <textarea id="userInput"
+                          rows="1"
+                          maxlength="12000"
+                          placeholder="Ask NOVA anything..."
+                          aria-label="Message NOVA"></textarea>
+
+                <button id="voiceButton"
+                        type="button"
+                        onclick="toggleVoice()">
+                    Voice Off
+                </button>
+
+                <button type="button" onclick="speakLatest()">
+                    Speak
+                </button>
+
+                <button type="button" onclick="stopSpeaking()">
+                    Stop
+                </button>
+
+                <button class="primary"
+                        id="sendButton"
+                        type="button"
+                        onclick="sendMessage()">
+                    Send
+                </button>
+
+            </div>
+
+            <div class="bottom-status" id="bottomStatus">
+                Powered by Gemma 3 · Ollama · NOVA AI
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- MEMORY MANAGEMENT -->
+
+<div class="overlay"
+     id="memoryOverlay"
+     onclick="if(event.target === this) closeMemories()">
+
+    <section class="modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="memoryTitle">
+
+        <div class="modal-header">
+
+            <h2 id="memoryTitle">NOVA Memory Management</h2>
+
+            <button type="button"
+                    onclick="closeMemories()"
+                    aria-label="Close memory management">
+                ×
+            </button>
+
+        </div>
+
+        <p class="modal-description">
+            Manage the information NOVA remembers.
+        </p>
+
+        <form class="memory-form" onsubmit="addMemory(event)">
+
+            <input id="memoryInput"
+                   placeholder="What should NOVA remember?"
+                   maxlength="2000"
+                   required>
+
+            <select id="memoryCategory">
+                <option value="general">General</option>
+                <option value="education">Education</option>
+                <option value="skills">Skills</option>
+                <option value="preferences">Preferences</option>
+                <option value="personal">Personal</option>
+            </select>
+
+            <button class="primary" id="saveMemoryButton">
+                Save
+            </button>
+
+        </form>
+
+        <input class="memory-search"
+               id="memorySearch"
+               placeholder="Search memories..."
+               oninput="renderMemories()"
+               aria-label="Search memories">
+
+        <div class="muted" id="memoryCount"></div>
+
+        <div id="memoryList">Loading...</div>
+
+    </section>
+
+</div>
+
+
+<!-- LIVE CAMERA -->
+
+<div class="overlay"
+     id="cameraOverlay"
+     onclick="if(event.target === this) closeCamera()">
+
+    <section class="modal camera-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="cameraTitle">
+
+        <div class="modal-header">
+
+            <h2 id="cameraTitle">NOVA Camera</h2>
+
+            <button type="button"
+                    onclick="closeCamera()"
+                    aria-label="Close camera">
+                ×
+            </button>
+
+        </div>
+
+        <p class="modal-description">
+            Capture a photo and ask NOVA to analyze it.
+        </p>
+
+        <div class="camera-preview">
+
+            <video id="cameraVideo"
+                   autoplay
+                   muted
+                   playsinline
+                   hidden></video>
+
+            <div id="cameraPlaceholder" class="camera-placeholder">
+                Camera preview will appear here.
+            </div>
+
+            <div id="cameraError"
+                 class="camera-error"
+                 hidden></div>
+
+        </div>
+
+        <canvas id="cameraCanvas" hidden></canvas>
+
+        <div class="camera-controls">
+
+            <button type="button"
+                    onclick="switchCamera()"
+                    id="switchCameraButton">
+                Switch camera
+            </button>
+
+            <button type="button"
+                    onclick="startCamera()"
+                    id="retryCameraButton">
+                Retry camera
+            </button>
+
+            <button type="button"
+                    class="primary"
+                    onclick="captureCameraPhoto()"
+                    id="captureCameraButton"
+                    disabled>
+                Capture and Analyze
+            </button>
+
+        </div>
+
+        <p class="camera-help">
+            Camera access requires browser permission. In Safari,
+            allow Camera access for this site under Safari Settings,
+            Websites, Camera.
+        </p>
+
+    </section>
+
+</div>
+
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
+const API = "http://" + "127.0.0.1:5001/api";
+
+const ACTIVE_KEY = "nova_active_conversation_id";
+const LANGUAGE_KEY = "nova_response_language";
+const VOICE_KEY = "nova_voice_output_enabled";
+
+const MAX_MESSAGE_LENGTH = 12000;
+const MAX_PDF_SIZE = 20 * 1024 * 1024;
+
+const LANGUAGE_CONFIG = {
+
+    en: {
+        name: "English",
+        locale: "en-IN",
+        languageCode: "en",
+        rate: 0.92
+    },
+
+    te: {
+        name: "Telugu",
+        locale: "te-IN",
+        languageCode: "te",
+        rate: 0.86
+    },
+
+    hi: {
+        name: "Hindi",
+        locale: "hi-IN",
+        languageCode: "hi",
+        rate: 0.88
+    },
+
+    ta: {
+        name: "Tamil",
+        locale: "ta-IN",
+        languageCode: "ta",
+        rate: 0.88
+    },
+
+    kn: {
+        name: "Kannada",
+        locale: "kn-IN",
+        languageCode: "kn",
+        rate: 0.88
+    },
+
+    ml: {
+        name: "Malayalam",
+        locale: "ml-IN",
+        languageCode: "ml",
+        rate: 0.88
+    }
+
+};
+
+
+/* =========================================================
+   APPLICATION STATE
+========================================================= */
+
+let conversationId = localStorage.getItem(ACTIVE_KEY) || null;
+
+let sending = false;
+
+let voiceEnabled = localStorage.getItem(VOICE_KEY) === "true";
+
+let latestResponse = "";
+
+let documents = [];
+
+let memories = [];
+
+let recognition = null;
+
+let listening = false;
+
+let cameraStream = null;
+
+let cameraFacingMode = "environment";
+
+let speechGeneration = 0;
+
+let speechActive = false;
+
+let availableVoices = [];
+
+let voiceListReady = false;
+
+
+/* =========================================================
+   DOM HELPERS
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+const chatArea = $("chatArea");
+
+const input = $("userInput");
+
+
+function setStatus(message) {
+    $("bottomStatus").textContent = String(message || "");
+}
+
+
+function setSystemStatus(message) {
+    $("systemStatus").textContent = String(message || "");
+}
+
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+/* =========================================================
+   API CLIENT
+========================================================= */
+
+async function api(path, options = {}) {
+
+    const requestOptions = {
+        method: options.method || "GET",
+        headers: {...(options.headers || {})},
+        body: options.body,
+        signal: options.signal
+    };
+
+    if (
+        requestOptions.body &&
+        !(requestOptions.body instanceof FormData) &&
+        typeof requestOptions.body !== "string"
+    ) {
+        requestOptions.headers["Content-Type"] = "application/json";
+
+        requestOptions.body = JSON.stringify(requestOptions.body);
+    }
+
+    let response;
+
+    try {
+        response = await fetch(API + path, requestOptions);
+    } catch (error) {
+
+        if (error.name === "AbortError") {
+            throw error;
+        }
+
+        throw new Error(
+            "Cannot connect to NOVA backend. Check whether Flask is running."
+        );
+    }
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok || data.success === false) {
+
+        throw new Error(
+            data.error ||
+            data.message ||
+            `Request failed with status ${response.status}.`
+        );
+    }
+
+    return data.data !== undefined ? data.data : data;
+}
+
+
+function jsonOptions(data, method = "POST") {
+    return {
+        method,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    };
+}
+
+
+/* =========================================================
+   CHAT DISPLAY
+========================================================= */
+
+function showWelcome() {
+
+    chatArea.innerHTML = `
+        <div class="welcome" id="welcome">
+            <h1>Hello, I'm NOVA.</h1>
+
+            <p>Your personal AI assistant. Ready to help you.</p>
+
+            <div class="suggestions">
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Explain artificial intelligence simply.')">
+                    Explain something
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Help me write a Python program.')">
+                    Write code
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Help me plan a project.')">
+                    Build a project
+                </button>
+
+                <button class="suggestion"
+                    onclick="useSuggestion('Teach me something interesting.')">
+                    Learn something
+                </button>
+
+            </div>
+        </div>
+    `;
+
+    latestResponse = "";
+
+    documents = [];
+
+    renderAttachments();
+}
+
+
+function renderMarkdown(element, content) {
+
+    if (window.marked && window.DOMPurify) {
+
+        const html = marked.parse(String(content || ""));
+
+        element.innerHTML = DOMPurify.sanitize(html);
+
+        element.querySelectorAll("a").forEach(link => {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+        });
+
+    } else {
+
+        element.textContent = String(content || "");
+    }
+}
+
+
+function addMessage(content, role) {
+
+    $("welcome")?.remove();
+
+    const row = document.createElement("div");
+
+    row.className = "message " + role;
+
+    const avatar = document.createElement("div");
+
+    avatar.className = "avatar";
+
+    avatar.textContent = role === "user" ? "You" : "N";
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "bubble";
+
+    if (role === "bot") {
+        renderMarkdown(bubble, content);
+    } else {
+        bubble.textContent = String(content || "");
+    }
+
+    row.append(avatar, bubble);
+
+    chatArea.append(row);
+
+    if (role === "bot") {
+
+        const actions = document.createElement("div");
+
+        actions.className = "message-actions";
+
+        const copy = document.createElement("button");
+
+        copy.type = "button";
+
+        copy.textContent = "Copy";
+
+        copy.onclick = async () => {
+
+            try {
+                await navigator.clipboard.writeText(String(content || ""));
+
+                setStatus("Response copied.");
+
+            } catch {
+                setStatus("Clipboard access is unavailable.");
+            }
+        };
+
+        const speak = document.createElement("button");
+
+        speak.type = "button";
+
+        speak.textContent = "Speak";
+
+        speak.onclick = () => speakText(content);
+
+        actions.append(copy, speak);
+
+        bubble.append(actions);
+    }
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    return row;
+}
+
+
+function useSuggestion(text) {
+
+    input.value = text;
+
+    input.focus();
+
+    sendMessage();
+}
+
+
+/* =========================================================
+   CONVERSATION MANAGEMENT
+========================================================= */
+
+async function loadChats() {
+
+    try {
+
+        const data = await api("/conversations");
+
+        const chats = data.conversations || data;
+
+        const list = $("chatList");
+
+        list.innerHTML = "";
+
+        if (!Array.isArray(chats) || chats.length === 0) {
+
+            list.textContent = "No saved conversations.";
+
+            return;
+        }
+
+        chats.forEach(chat => {
+
+            const row = document.createElement("div");
+
+            row.className = "chat-row";
+
+            const open = document.createElement("button");
+
+            open.className = "chat-open";
+
+            open.textContent = chat.title || "New Chat";
+
+            open.title = chat.title || "New Chat";
+
+            if (String(chat.id) === String(conversationId)) {
+                open.classList.add("active");
+            }
+
+            open.onclick = () => openChat(chat.id);
+
+            const remove = document.createElement("button");
+
+            remove.className = "delete-chat";
+
+            remove.type = "button";
+
+            remove.textContent = "×";
+
+            remove.title = "Delete conversation";
+
+            remove.onclick = async () => {
+
+                if (!confirm("Delete this conversation?")) return;
+
+                try {
+
+                    await api(
+                        "/conversations/" + encodeURIComponent(chat.id),
+                        {method: "DELETE"}
+                    );
+
+                    if (String(chat.id) === String(conversationId)) {
+
+                        stopSpeaking();
+
+                        conversationId = null;
+
+                        localStorage.removeItem(ACTIVE_KEY);
+
+                        showWelcome();
+                    }
+
+                    await loadChats();
+
+                } catch (error) {
+
+                    setStatus(error.message);
+                }
+            };
+
+            row.append(open, remove);
+
+            list.append(row);
+        });
+
+    } catch (error) {
+
+        $("chatList").textContent = error.message;
+    }
+}
+
+
+async function newChat() {
+
+    try {
+
+        stopSpeaking();
+
+        const data = await api(
+            "/conversations",
+            jsonOptions({title: "New Chat"})
+        );
+
+        conversationId =
+            data.conversation?.id ||
+            data.id ||
+            data.conversation_id;
+
+        if (!conversationId) {
+            throw new Error("The server did not return a conversation ID.");
+        }
+
+        localStorage.setItem(ACTIVE_KEY, conversationId);
+
+        showWelcome();
+
+        await loadChats();
+
+        setStatus("New conversation created.");
+
+    } catch (error) {
+
+        setStatus(error.message);
+    }
+}
+
+
+async function ensureConversation(title = "New Chat") {
+
+    if (conversationId) return;
+
+    const data = await api(
+        "/conversations",
+        jsonOptions({title})
+    );
+
+    conversationId =
+        data.conversation?.id ||
+        data.id ||
+        data.conversation_id;
+
+    if (!conversationId) {
+        throw new Error("Could not create a conversation.");
+    }
+
+    localStorage.setItem(ACTIVE_KEY, conversationId);
+
+    await loadChats();
+}
+
+
+async function openChat(id) {
+
+    try {
+
+        stopSpeaking();
+
+        const data = await api(
+            "/conversations/" + encodeURIComponent(id)
+        );
+
+        conversationId = data.conversation?.id || data.id || id;
+
+        localStorage.setItem(ACTIVE_KEY, conversationId);
+
+        chatArea.innerHTML = "";
+
+        latestResponse = "";
+
+        const messages = data.messages || [];
+
+        messages.forEach(message => {
+
+            const role =
+                message.role === "assistant" || message.role === "bot"
+                    ? "bot"
+                    : "user";
+
+            addMessage(message.content, role);
+
+            if (role === "bot") {
+                latestResponse = message.content;
+            }
+        });
+
+        await loadChats();
+
+        await loadDocuments();
+
+        setStatus("Conversation restored.");
+
+    } catch (error) {
+
+        setStatus(error.message);
+    }
+}
+
+
+/* =========================================================
+   SEND MESSAGE
+========================================================= */
+
+async function sendMessage() {
+
+    if (sending) return;
+
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    if (message.length > MAX_MESSAGE_LENGTH) {
+        setStatus("Your message is too long.");
+        return;
+    }
+
+    sending = true;
+
+    $("sendButton").disabled = true;
+
+    stopSpeaking();
+
+    try {
+
+        await ensureConversation(message.slice(0, 45));
+
+        addMessage(message, "user");
+
+        input.value = "";
+
+        input.style.height = "auto";
+
+        const loading = addMessage("NOVA is thinking...", "bot");
+
+        setStatus("NOVA is processing your message...");
+
+        const data = await api("/chat", jsonOptions({
+
+            message,
+
+            conversation_id: conversationId,
+
+            response_language: $("language").value,
+
+            document_ids: documents.map(doc => doc.id)
+
+        }));
+
+        const answer = data.response || data.answer;
+
+        if (!answer) {
+            throw new Error("NOVA returned an empty response.");
+        }
+
+        loading.remove();
+
+        addMessage(answer, "bot");
+
+        latestResponse = answer;
+
+        if (data.conversation_id) {
+
+            conversationId = data.conversation_id;
+
+            localStorage.setItem(ACTIVE_KEY, conversationId);
+        }
+
+        setStatus("NOVA System Online");
+
+        await loadChats();
+
+        if (voiceEnabled) {
+            speakText(answer);
+        }
+
+    } catch (error) {
+
+        addMessage(
+            "I couldn't complete that request: " + error.message,
+            "bot"
+        );
+
+        setStatus(error.message);
+
+    } finally {
+
+        sending = false;
+
+        $("sendButton").disabled = false;
+
+        input.focus();
+    }
+}
+
+
+input.addEventListener("keydown", event => {
+
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.isComposing
+    ) {
+        event.preventDefault();
+
+        sendMessage();
+    }
+});
+
+
+input.addEventListener("input", () => {
+
+    input.style.height = "auto";
+
+    input.style.height =
+        Math.min(input.scrollHeight, 150) + "px";
+});
+
+
+/* =========================================================
+   PDF DOCUMENT MANAGEMENT
+========================================================= */
+
+async function uploadDocument() {
+
+    const file = $("documentInput").files[0];
+
+    if (!file) return;
+
+    const isPDF =
+        file.type === "application/pdf" ||
+        file.name.toLowerCase().endsWith(".pdf");
+
+    if (!isPDF) {
+
+        setStatus("Please select a PDF document.");
+
+        $("documentInput").value = "";
+
+        return;
+    }
+
+    if (file.size > MAX_PDF_SIZE) {
+
+        setStatus("PDF size cannot exceed 20 MB.");
+
+        $("documentInput").value = "";
+
+        return;
+    }
+
+    try {
+
+        await ensureConversation();
+
+        const form = new FormData();
+
+        form.append("file", file);
+
+        form.append("conversation_id", conversationId);
+
+        setStatus("Uploading PDF document...");
+
+        const data = await api("/documents/upload", {
+            method: "POST",
+            body: form
+        });
+
+        setStatus("PDF uploaded: " + (data.filename || file.name));
+
+        await loadDocuments();
+
+    } catch (error) {
+
+        setStatus(error.message);
+
+    } finally {
+
+        $("documentInput").value = "";
+    }
+}
+
+
+async function loadDocuments() {
+
+    if (!conversationId) {
+
+        documents = [];
+
+        renderAttachments();
+
+        return;
+    }
+
+    try {
+
+        const data = await api(
+            "/documents?conversation_id=" +
+            encodeURIComponent(conversationId)
+        );
+
+        documents = data.documents || data || [];
+
+        renderAttachments();
+
+    } catch (error) {
+
+        setStatus(error.message);
+    }
+}
+
+
+function renderAttachments() {
+
+    const list = $("attachmentList");
+
+    list.innerHTML = "";
+
+    documents.forEach(doc => {
+
+        const chip = document.createElement("span");
+
+        chip.className = "attachment-name";
+
+        chip.textContent = "PDF: " + (doc.filename || "Document");
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+
+        remove.textContent = "×";
+
+        remove.title = "Remove PDF";
+
+        remove.onclick = async () => {
+
+            try {
+
+                await api("/documents/" + doc.id, {
+                    method: "DELETE"
+                });
+
+                documents = documents.filter(
+                    item => String(item.id) !== String(doc.id)
+                );
+
+                renderAttachments();
+
+                setStatus("PDF removed.");
+
+            } catch (error) {
+
+                setStatus(error.message);
+            }
+        };
+
+        chip.append(remove);
+
+        list.append(chip);
+    });
+}
+
+
+/* =========================================================
+   LIVE CAMERA
+========================================================= */
+
+function setCameraError(message) {
+
+    const error = $("cameraError");
+
+    error.textContent = message;
+
+    error.hidden = false;
+
+    $("cameraPlaceholder").hidden = true;
+
+    $("cameraVideo").hidden = true;
+
+    $("captureCameraButton").disabled = true;
+}
+
+
+function clearCameraError() {
+
+    $("cameraError").textContent = "";
+
+    $("cameraError").hidden = true;
+}
+
+
+async function openCamera() {
+
+    $("cameraOverlay").classList.add("show");
+
+    clearCameraError();
+
+    await startCamera();
+}
+
+
+async function startCamera() {
+
+    clearCameraError();
+
+    $("captureCameraButton").disabled = true;
+
+    if (!navigator.mediaDevices ||
+        typeof navigator.mediaDevices.getUserMedia !== "function") {
+
+        setCameraError(
+            "Live camera access is unavailable in this browser context. " +
+            "Open NOVA through http://127.0.0.1:5001 or localhost " +
+            "and use a supported browser."
+        );
+
+        return;
+    }
+
+    stopCameraStream();
+
+    $("cameraPlaceholder").hidden = false;
+
+    $("cameraPlaceholder").textContent = "Connecting to camera...";
+
+    try {
+
+        let stream;
+
+        try {
+
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: {
+                        ideal: cameraFacingMode
+                    }
+                },
+                audio: false
+            });
+
+        } catch (firstError) {
+
+            // Retry without a facing-mode preference for Mac cameras.
+            if (
+                firstError.name === "OverconstrainedError" ||
+                firstError.name === "NotFoundError"
+            ) {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+            } else {
+                throw firstError;
+            }
+        }
+
+        cameraStream = stream;
+
+        const video = $("cameraVideo");
+
+        video.srcObject = cameraStream;
+
+        video.hidden = false;
+
+        $("cameraPlaceholder").hidden = true;
+
+        await video.play();
+
+        $("captureCameraButton").disabled = false;
+
+        setStatus("Camera ready.");
+
+    } catch (error) {
+
+        console.error("Camera access failed:", error);
+
+        let message =
+            "Could not access the camera. ";
+
+        if (error.name === "NotAllowedError" ||
+            error.name === "PermissionDeniedError") {
+
+            message +=
+                "Safari has denied camera permission. Open Safari Settings, " +
+                "choose Websites, then Camera, and allow access for NOVA.";
+
+        } else if (error.name === "NotFoundError") {
+
+            message += "No available camera was found.";
+
+        } else if (error.name === "NotReadableError") {
+
+            message +=
+                "The camera may already be in use by another application.";
+
+        } else {
+
+            message += error.message || "Check camera permissions.";
+        }
+
+        setCameraError(message);
+
+        setStatus("Camera unavailable.");
+    }
+}
+
+
+function stopCameraStream() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
+
+        cameraStream = null;
+    }
+
+    const video = $("cameraVideo");
+
+    if (video) {
+        video.pause();
+        video.srcObject = null;
+        video.hidden = true;
+    }
+}
+
+
+function closeCamera() {
+
+    stopCameraStream();
+
+    $("cameraOverlay").classList.remove("show");
+
+    clearCameraError();
+}
+
+
+async function switchCamera() {
+
+    cameraFacingMode =
+        cameraFacingMode === "environment"
+            ? "user"
+            : "environment";
+
+    await startCamera();
+}
+
+
+async function captureCameraPhoto() {
+
+    if (!cameraStream) {
+
+        setStatus("Camera is not active.");
+
+        return;
+    }
+
+    const video = $("cameraVideo");
+
+    const canvas = $("cameraCanvas");
+
+    if (!video.videoWidth || !video.videoHeight) {
+
+        setStatus("Camera image is not ready.");
+
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+
+        setStatus("Could not capture camera image.");
+
+        return;
+    }
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const imageData = canvas.toDataURL("image/jpeg", 0.9);
+
+    closeCamera();
+
+    await analyzeImageData(
+        imageData,
+        "nova-camera-" + Date.now() + ".jpg"
+    );
+}
+
+
+/* =========================================================
+   IMAGE ANALYSIS FROM CAMERA
+========================================================= */
+
+async function analyzeImageData(imageData, filename) {
+
+    try {
+
+        await ensureConversation();
+
+        addMessage(
+            "Analyze this camera image: " + filename,
+            "user"
+        );
+
+        const loading = addMessage(
+            "NOVA is analyzing the image...",
+            "bot"
+        );
+
+        setStatus("Analyzing image...");
+
+        const data = await api(
+            "/analyze-image",
+            jsonOptions({
+                image: imageData,
+                prompt: "Analyze this image carefully and explain what you see.",
+                response_language: $("language").value,
+                conversation_id: conversationId
+            })
+        );
+
+        loading.remove();
+
+        if (!data.response) {
+
+            throw new Error("NOVA returned an empty image analysis.");
+        }
+
+        addMessage(data.response, "bot");
+
+        latestResponse = data.response;
+
+        setStatus("Image analysis completed.");
+
+        await loadChats();
+
+        if (voiceEnabled) {
+            speakText(data.response);
+        }
+
+    } catch (error) {
+
+        addMessage(
+            "Image analysis failed: " + error.message,
+            "bot"
+        );
+
+        setStatus(error.message);
+    }
+}
+
+
+/* =========================================================
+   ADVANCED VOICE OUTPUT
+   Existing local browser speech system retained.
+========================================================= */
+
+function detectLanguage(text) {
+
+    const value = String(text || "");
+
+    const counts = {
+
+        te: (value.match(/[\u0C00-\u0C7F]/g) || []).length,
+
+        hi: (value.match(/[\u0900-\u097F]/g) || []).length,
+
+        ta: (value.match(/[\u0B80-\u0BFF]/g) || []).length,
+
+        kn: (value.match(/[\u0C80-\u0CFF]/g) || []).length,
+
+        ml: (value.match(/[\u0D00-\u0D7F]/g) || []).length
+    };
+
+    let selected = "en";
+
+    let maximum = 0;
+
+    for (const [language, count] of Object.entries(counts)) {
+
+        if (count > maximum) {
+
+            maximum = count;
+
+            selected = language;
+        }
+    }
+
+    return maximum > 0 ? selected : "en";
+}
+
+
+function getSpeechLanguage(text) {
+
+    const selected = $("language").value;
+
+    if (selected !== "auto" && LANGUAGE_CONFIG[selected]) {
+        return selected;
+    }
+
+    return detectLanguage(text);
+}
+
+
+function refreshVoices() {
+
+    if (!("speechSynthesis" in window)) {
+
+        availableVoices = [];
+
+        return [];
+    }
+
+    availableVoices = speechSynthesis.getVoices() || [];
+
+    if (availableVoices.length > 0) {
+        voiceListReady = true;
+    }
+
+    return availableVoices;
+}
+
+
+function waitForVoices(maxWait = 2500) {
+
+    return new Promise(resolve => {
+
+        const existing = refreshVoices();
+
+        if (existing.length > 0) {
+
+            resolve(existing);
+
+            return;
+        }
+
+        let finished = false;
+
+        const finish = () => {
+
+            if (finished) return;
+
+            finished = true;
+
+            if ("speechSynthesis" in window) {
+
+                speechSynthesis.removeEventListener(
+                    "voiceschanged",
+                    onVoicesChanged
+                );
+            }
+
+            resolve(refreshVoices());
+        };
+
+        const onVoicesChanged = () => {
+
+            const voices = refreshVoices();
+
+            if (voices.length > 0) {
+                finish();
+            }
+        };
+
+        if ("speechSynthesis" in window) {
+
+            speechSynthesis.addEventListener(
+                "voiceschanged",
+                onVoicesChanged
+            );
+        }
+
+        setTimeout(finish, maxWait);
+    });
+}
+
+
+function normalizeVoiceLocale(value) {
+
+    return String(value || "")
+        .replace(/_/g, "-")
+        .toLowerCase();
+}
+
+
+function selectBestVoice(language) {
+
+    const config = LANGUAGE_CONFIG[language];
+
+    if (!config || !availableVoices.length) {
+        return null;
+    }
+
+    const targetLocale = normalizeVoiceLocale(config.locale);
+
+    const baseLanguage = config.languageCode.toLowerCase();
+
+    const matching = availableVoices.filter(voice => {
+
+        const voiceLocale = normalizeVoiceLocale(voice.lang);
+
+        return (
+            voiceLocale === targetLocale ||
+            voiceLocale.startsWith(baseLanguage + "-") ||
+            voiceLocale === baseLanguage
+        );
+    });
+
+    if (!matching.length) {
+        return null;
+    }
+
+    matching.sort((a, b) => {
+
+        const score = voice => {
+
+            const locale = normalizeVoiceLocale(voice.lang);
+
+            let points = 0;
+
+            if (locale === targetLocale) {
+                points += 100;
+            } else if (locale.startsWith(baseLanguage + "-")) {
+                points += 60;
+            } else if (locale === baseLanguage) {
+                points += 40;
+            }
+
+            if (voice.localService) {
+                points += 10;
+            }
+
+            if (voice.default) {
+                points += 3;
+            }
+
+            return points;
+        };
+
+        return score(b) - score(a);
+    });
+
+    return matching[0];
+}
+
+
+/* =========================================================
+   SPEECH TEXT CLEANUP
+========================================================= */
+
+function prepareSpeechText(text) {
+
+    let spoken = String(text || "");
+
+    // Remove code blocks.
+    spoken = spoken.replace(
+        /```[\s\S]*?```/g,
+        " Code block omitted. "
+    );
+
+    // Keep inline code readable.
+    spoken = spoken.replace(/`([^`]+)`/g, "$1");
+
+    // Keep link names, remove their URLs.
+    spoken = spoken.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
+        "$1"
+    );
+
+    // Remove Markdown image syntax.
+    spoken = spoken.replace(
+        /!\[([^\]]*)\]\([^)]+\)/g,
+        "$1"
+    );
+
+    // Remove standalone URLs.
+    spoken = spoken.replace(/https?:\/\/\S+/g, " link ");
+
+    // Remove Markdown headings and list markers.
+    spoken = spoken.replace(/^\s{0,3}#{1,6}\s*/gm, "");
+    spoken = spoken.replace(/^\s*[-*+]\s+/gm, "");
+    spoken = spoken.replace(/^\s*\d+\.\s+/gm, "");
+
+    // Remove Markdown emphasis.
+    spoken = spoken.replace(/\*\*(.*?)\*\*/g, "$1");
+    spoken = spoken.replace(/\*(.*?)\*/g, "$1");
+    spoken = spoken.replace(/__(.*?)__/g, "$1");
+    spoken = spoken.replace(/_(.*?)_/g, "$1");
+
+    // Remove remaining Markdown symbols.
+    spoken = spoken.replace(/[>*#_~]/g, " ");
+
+    // Remove common emoji characters from spoken output.
+    try {
+
+        spoken = spoken.replace(
+            /[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu,
+            " "
+        );
+
+    } catch {
+
+        spoken = spoken.replace(
+            /[\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}\u{2600}-\u{27BF}]/gu,
+            " "
+        );
+    }
+
+    // Normalize line endings.
+    spoken = spoken.replace(/\r\n?/g, "\n");
+
+    // Remove unnecessary spaces before punctuation.
+    spoken = spoken.replace(/\s+([,;:!?।])/g, "$1");
+
+    // Add a missing space after commas when followed by a letter.
+    spoken = spoken.replace(/,([\p{L}])/gu, ", $1");
+
+    // Add a missing space after sentence-ending punctuation.
+    spoken = spoken.replace(/([!?।])([\p{L}])/gu, "$1 $2");
+
+    // Do not split decimal numbers such as 3.14.
+    spoken = spoken.replace(/\.([\p{L}])/gu, ". $1");
+
+    // Normalize repeated spaces without joining words.
+    spoken = spoken.replace(/[ \t]{2,}/g, " ");
+
+    // Normalize excessive line breaks.
+    spoken = spoken.replace(/\n{3,}/g, "\n\n");
+
+    return spoken.trim().slice(0, 5000);
+}
+
+
+function splitSpeechIntoChunks(text, maxLength = 220) {
+
+    const paragraphs = String(text)
+        .split(/\n+/)
+        .map(part => part.trim())
+        .filter(Boolean);
+
+    const chunks = [];
+
+    for (const paragraph of paragraphs) {
+
+        if (paragraph.length <= maxLength) {
+
+            chunks.push(paragraph);
+
+            continue;
+        }
+
+        const sentences =
+            paragraph.match(/[^.!?।]+[.!?।]?/g) || [paragraph];
+
+        let current = "";
+
+        for (const sentence of sentences) {
+
+            const piece = sentence.trim();
+
+            if (!piece) continue;
+
+            if ((current + " " + piece).trim().length <= maxLength) {
+
+                current = (current + " " + piece).trim();
+
+            } else {
+
+                if (current) {
+                    chunks.push(current);
+                }
+
+                if (piece.length <= maxLength) {
+
+                    current = piece;
+
+                } else {
+
+                    let remaining = piece;
+
+                    while (remaining.length > maxLength) {
+
+                        let cut = remaining.lastIndexOf(" ", maxLength);
+
+                        if (cut < 50) {
+                            cut = maxLength;
+                        }
+
+                        chunks.push(
+                            remaining.slice(0, cut).trim()
+                        );
+
+                        remaining = remaining.slice(cut).trim();
+                    }
+
+                    current = remaining;
+                }
+            }
+        }
+
+        if (current) {
+            chunks.push(current);
+        }
+    }
+
+    return chunks;
+}
+
+
+function stopSpeaking() {
+
+    speechGeneration++;
+
+    speechActive = false;
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    setStatus("NOVA System Online");
+}
+
+
+async function speakText(text) {
+
+    if (!("speechSynthesis" in window)) {
+
+        setStatus("Speech output is not supported by this browser.");
+
+        return;
+    }
+
+    const cleanedText = prepareSpeechText(text);
+
+    if (!cleanedText) {
+
+        setStatus("There is no readable text to speak.");
+
+        return;
+    }
+
+    stopSpeaking();
+
+    const thisGeneration = speechGeneration;
+
+    const language = getSpeechLanguage(cleanedText);
+
+    const config = LANGUAGE_CONFIG[language];
+
+    if (!config) {
+
+        setStatus("The selected speech language is unavailable.");
+
+        return;
+    }
+
+    setStatus("Preparing " + config.name + " voice...");
+
+    const voices = await waitForVoices();
+
+    if (thisGeneration !== speechGeneration) {
+        return;
+    }
+
+    if (!voices.length) {
+
+        setStatus(
+            "Safari has not provided any speech voices. Check macOS voice settings."
+        );
+
+        return;
+    }
+
+    const voice = selectBestVoice(language);
+
+    if (!voice) {
+
+        setStatus(
+            "No " + config.name +
+            " voice is available in Safari. Install a matching macOS voice."
+        );
+
+        return;
+    }
+
+    const chunks = splitSpeechIntoChunks(cleanedText);
+
+    if (!chunks.length) {
+
+        setStatus("There is no readable text to speak.");
+
+        return;
+    }
+
+    let chunkIndex = 0;
+
+    speechActive = true;
+
+    setStatus(
+        "Speaking " + config.name + " · " +
+        (voice.name || voice.lang)
+    );
+
+    function speakNextChunk() {
+
+        if (thisGeneration !== speechGeneration) {
+            return;
+        }
+
+        if (chunkIndex >= chunks.length) {
+
+            speechActive = false;
+
+            setStatus("NOVA System Online");
+
+            return;
+        }
+
+        const chunk = chunks[chunkIndex++];
+
+        const utterance = new SpeechSynthesisUtterance(chunk);
+
+        utterance.voice = voice;
+
+        utterance.lang = voice.lang || config.locale;
+
+        utterance.rate = config.rate;
+
+        utterance.pitch = 1;
+
+        utterance.volume = 1;
+
+        utterance.onstart = () => {
+
+            if (thisGeneration !== speechGeneration) return;
+
+            speechActive = true;
+
+            setStatus(
+                "NOVA is speaking · " +
+                config.name +
+                " · " +
+                (voice.name || voice.lang)
+            );
+        };
+
+        utterance.onend = () => {
+
+            if (thisGeneration !== speechGeneration) return;
+
+            speakNextChunk();
+        };
+
+        utterance.onerror = event => {
+
+            if (thisGeneration !== speechGeneration) return;
+
+            speechActive = false;
+
+            if (
+                event.error === "canceled" ||
+                event.error === "interrupted"
+            ) {
+
+                setStatus("NOVA System Online");
+
+            } else {
+
+                setStatus("Speech playback error: " + event.error);
+            }
+        };
+
+        try {
+
+            speechSynthesis.speak(utterance);
+
+        } catch (error) {
+
+            speechActive = false;
+
+            setStatus("Could not start speech: " + error.message);
+        }
+    }
+
+    speechSynthesis.resume();
+
+    speakNextChunk();
+}
+
+
+function toggleVoice() {
+
+    voiceEnabled = !voiceEnabled;
+
+    localStorage.setItem(
+        VOICE_KEY,
+        String(voiceEnabled)
+    );
+
+    $("voiceButton").textContent =
+        voiceEnabled ? "Voice On" : "Voice Off";
+
+    if (!voiceEnabled) {
+
+        stopSpeaking();
+
+        setStatus("Voice responses disabled.");
+
+    } else {
+
+        setStatus("Voice responses enabled.");
+    }
+}
+
+
+function speakLatest() {
+
+    if (!latestResponse) {
+
+        setStatus("No response available to speak.");
+
+        return;
+    }
+
+    speakText(latestResponse);
+}
+
+
+/* =========================================================
+   MICROPHONE INPUT
+========================================================= */
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+
+function toggleMic() {
+
+    if (!SpeechRecognition) {
+
+        setStatus(
+            "Speech recognition is unavailable in this browser."
+        );
+
+        return;
+    }
+
+    if (listening) {
+
+        recognition.stop();
+
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+
+    const selectedLanguage = $("language").value;
+
+    const locales = {
+
+        auto: "en-IN",
+
+        en: "en-IN",
+
+        te: "te-IN",
+
+        hi: "hi-IN",
+
+        ta: "ta-IN",
+
+        kn: "kn-IN",
+
+        ml: "ml-IN"
+    };
+
+    recognition.lang =
+        locales[selectedLanguage] || "en-IN";
+
+    recognition.interimResults = false;
+
+    recognition.continuous = false;
+
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+
+        listening = true;
+
+        $("micButton").textContent = "Stop";
+
+        setStatus("Listening...");
+    };
+
+    recognition.onresult = event => {
+
+        input.value = event.results[0][0].transcript;
+
+        input.focus();
+
+        input.style.height = "auto";
+
+        input.style.height =
+            Math.min(input.scrollHeight, 150) + "px";
+    };
+
+    recognition.onerror = event => {
+
+        setStatus("Microphone error: " + event.error);
+    };
+
+    recognition.onend = () => {
+
+        listening = false;
+
+        $("micButton").textContent = "Mic";
+
+        if (!speechActive) {
+            setStatus("NOVA System Online");
+        }
+    };
+
+    try {
+
+        recognition.start();
+
+    } catch (error) {
+
+        setStatus(error.message);
+    }
+}
+
+
+/* =========================================================
+   MEMORY MANAGEMENT
+========================================================= */
+
+async function openMemories() {
+
+    $("memoryOverlay").classList.add("show");
+
+    await loadMemories();
+}
+
+
+function closeMemories() {
+
+    $("memoryOverlay").classList.remove("show");
+}
+
+
+async function loadMemories() {
+
+    $("memoryList").textContent = "Loading memories...";
+
+    try {
+
+        const data = await api("/memories");
+
+        memories = data.memories || data || [];
+
+        renderMemories();
+
+    } catch (error) {
+
+        $("memoryList").textContent = error.message;
+    }
+}
+
+
+function renderMemories() {
+
+    const list = $("memoryList");
+
+    const query =
+        $("memorySearch").value.toLowerCase().trim();
+
+    const filtered = memories.filter(memory =>
+
+        String(memory.content || "").toLowerCase().includes(query) ||
+
+        String(memory.category || "").toLowerCase().includes(query)
+    );
+
+    $("memoryCount").textContent =
+        filtered.length + " of " + memories.length + " memories";
+
+    list.innerHTML = "";
+
+    if (!filtered.length) {
+
+        list.textContent = "No matching memories found.";
+
+        return;
+    }
+
+    filtered.forEach(memory => {
+
+        const item = document.createElement("div");
+
+        item.className = "memory-item";
+
+        const content = document.createElement("div");
+
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = memory.content || "";
+
+        const meta = document.createElement("small");
+
+        meta.className = "muted";
+
+        meta.textContent = memory.category || "general";
+
+        content.append(paragraph, meta);
+
+        const actions = document.createElement("div");
+
+        actions.className = "memory-actions";
+
+        const edit = document.createElement("button");
+
+        edit.type = "button";
+
+        edit.textContent = "Edit";
+
+        edit.onclick = () => editMemory(memory);
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+
+        remove.textContent = "Delete";
+
+        remove.onclick = async () => {
+
+            if (!confirm("Delete this memory?")) return;
+
+            try {
+
+                await api(
+                    "/memories/" + memory.id,
+                    {method: "DELETE"}
+                );
+
+                await loadMemories();
+
+                setStatus("Memory deleted.");
+
+            } catch (error) {
+
+                setStatus(error.message);
+            }
+        };
+
+        actions.append(edit, remove);
+
+        item.append(content, actions);
+
+        list.append(item);
+    });
+}
+
+
+async function addMemory(event) {
+
+    event.preventDefault();
+
+    const content = $("memoryInput").value.trim();
+
+    if (!content) return;
+
+    const category = $("memoryCategory").value;
+
+    try {
+
+        await api(
+            "/memories",
+            jsonOptions({content, category})
+        );
+
+        $("memoryInput").value = "";
+
+        await loadMemories();
+
+        setStatus("Memory saved.");
+
+    } catch (error) {
+
+        setStatus(error.message);
+    }
+}
+
+
+async function editMemory(memory) {
+
+    const content = prompt(
+        "Edit memory:",
+        memory.content
+    );
+
+    if (content === null || !content.trim()) return;
+
+    try {
+
+        await api(
+            "/memories/" + memory.id,
+            jsonOptions({
+                content: content.trim(),
+                category: memory.category
+            }, "PUT")
+        );
+
+        await loadMemories();
+
+        setStatus("Memory updated.");
+
+    } catch (error) {
+
+        setStatus(error.message);
+    }
+}
+
+
+/* =========================================================
+   EXPORT
+========================================================= */
+
+async function exportChat(type) {
+
+    const messages = [
+        ...chatArea.querySelectorAll(".message")
+    ];
+
+    if (!messages.length) {
+        setStatus("There is no conversation to export.");
+        return;
+    }
+
+    const content = messages.map(message => {
+        const role = message.classList.contains("user")
+            ? "YOU"
+            : "NOVA";
+
+        const bubble = message.querySelector(".bubble");
+        const copy = bubble ? bubble.cloneNode(true) : null;
+
+        copy?.querySelector(".message-actions")?.remove();
+
+        return role + "\n" + (copy?.innerText || "");
+    }).join("\n\n----------------------\n\n");
+
+    const fileContents = "NOVA AI CONVERSATION\n\n" + content;
+
+    // ----------------------------------------------------
+    // TXT EXPORT
+    // ----------------------------------------------------
+
+    if (type === "txt") {
+
+        const tauri = window.__TAURI__;
+
+        if (tauri?.dialog?.save && tauri?.fs?.writeTextFile) {
+            try {
+
+                const filePath = await tauri.dialog.save({
+                    defaultPath: "nova-conversation.txt",
+                    filters: [{
+                        name: "Text Document",
+                        extensions: ["txt"]
+                    }]
+                });
+
+                if (!filePath) {
+                    setStatus("TXT export cancelled.");
+                    return;
+                }
+
+                await tauri.fs.writeTextFile(
+                    filePath,
+                    fileContents
+                );
+
+                setStatus("Conversation saved successfully.");
+
+            } catch (error) {
+
+                console.error("NOVA TXT export error:", error);
+
+                setStatus(
+                    "TXT export failed: " +
+                    (error?.message || String(error))
+                );
+            }
+
+            return;
+        }
+
+        // Browser fallback.
+        const blob = new Blob(
+            [fileContents],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        downloadFile(blob, "nova-conversation.txt");
+        return;
+    }
+
+    // ----------------------------------------------------
+    // PDF EXPORT - NATIVE PRINT DIALOG, NO POPUP
+    // ----------------------------------------------------
+
+    if (type === "pdf") {
+
+        document.getElementById("nova-print-document")?.remove();
+        document.getElementById("nova-print-styles")?.remove();
+        document.body.classList.remove("nova-printing");
+
+        let printDocument = null;
+        let printStyles = null;
+        const previousTitle = document.title;
+
+        function cleanupPrintDocument() {
+
+            if (printDocument) {
+                printDocument.remove();
+                printDocument = null;
+            }
+
+            if (printStyles) {
+                printStyles.remove();
+                printStyles = null;
+            }
+
+            document.body.classList.remove("nova-printing");
+            document.title = previousTitle;
+        }
+
+        try {
+
+            printDocument = document.createElement("main");
+            printDocument.id = "nova-print-document";
+
+            const heading = document.createElement("h1");
+            heading.textContent = "NOVA AI Conversation";
+
+            const subtitle = document.createElement("p");
+            subtitle.textContent = "Exported from NOVA AI";
+
+            const conversation = document.createElement("pre");
+            conversation.textContent = content;
+
+            printDocument.append(
+                heading,
+                subtitle,
+                conversation
+            );
+
+            printStyles = document.createElement("style");
+            printStyles.id = "nova-print-styles";
+
+            printStyles.textContent = `
+                #nova-print-document {
+                    display: none;
+                }
+
+                @page {
+                    size: auto;
+                    margin: 18mm;
+                }
+
+                @media print {
+
+                    body.nova-printing {
+                        background: #ffffff !important;
+                        color: #111111 !important;
+                        margin: 0 !important;
+                    }
+
+                    body.nova-printing > *:not(#nova-print-document):not(#nova-print-styles) {
+                        display: none !important;
+                    }
+
+                    body.nova-printing #nova-print-document {
+                        display: block !important;
+                        position: static !important;
+                        width: 100% !important;
+                        padding: 0 !important;
+                        margin: 0 !important;
+                        color: #111111 !important;
+                        background: #ffffff !important;
+                        font-family: Arial, sans-serif !important;
+                    }
+
+                    #nova-print-document h1 {
+                        font-size: 22pt;
+                        margin-bottom: 8pt;
+                    }
+
+                    #nova-print-document p {
+                        color: #555555;
+                        font-size: 10pt;
+                        margin-bottom: 24pt;
+                    }
+
+                    #nova-print-document pre {
+                        font-family: Arial, sans-serif;
+                        font-size: 10pt;
+                        line-height: 1.6;
+                        white-space: pre-wrap;
+                        overflow-wrap: anywhere;
+                    }
+                }
+            `;
+
+            document.body.append(
+                printStyles,
+                printDocument
+            );
+
+            document.body.classList.add("nova-printing");
+            document.title = "NOVA AI Conversation";
+
+            setStatus(
+                "Choose PDF and Save as PDF in the macOS print dialog."
+            );
+
+            // Allow the print-only layout to render first.
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(resolve);
+                });
+            });
+
+            const nativeInvoke = window.__TAURI__?.core?.invoke;
+
+            if (typeof nativeInvoke === "function") {
+                setStatus("Opening macOS print dialog...");
+
+                await nativeInvoke("print_webview");
+
+                // Native WKWebView printing is asynchronous.
+                // Keep the print document mounted for the print operation.
+                document.title = previousTitle;
+
+                setStatus(
+                    "Print dialog requested. Choose PDF and Save as PDF."
+                );
+
+                return;
+            }
+
+            // Browser fallback for Safari and other supported browsers.
+            window.print();
+            cleanupPrintDocument();
+
+        } catch (error) {
+
+            cleanupPrintDocument();
+
+            console.error("NOVA PDF export error:", error);
+
+            setStatus(
+                "PDF export failed: " +
+                (error?.message || String(error))
+            );
+        }
+    }
+}
+
+function downloadFile(blob, filename) {
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = filename;
+
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+/* =========================================================
+   VOICE INITIALIZATION
+========================================================= */
+
+if ("speechSynthesis" in window) {
+
+    refreshVoices();
+
+    speechSynthesis.addEventListener("voiceschanged", () => {
+
+        refreshVoices();
+
+        if (availableVoices.length) {
+            voiceListReady = true;
+        }
+    });
+}
+
+
+/* =========================================================
+   PAGE EVENTS
+========================================================= */
+
+$("voiceButton").textContent =
+    voiceEnabled ? "Voice On" : "Voice Off";
+
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+        closeMemories();
+
+        closeCamera();
+    }
+});
+
+
+window.addEventListener("beforeunload", () => {
+
+    stopSpeaking();
+
+    stopCameraStream();
+
+    if (recognition && listening) {
+        recognition.stop();
+    }
+});
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+async function initializeNOVA() {
+
+    try {
+
+        const health = await api("/health");
+
+        setSystemStatus("NOVA System Online");
+
+        setStatus(
+            "Powered by " +
+            (health.model || "Gemma 3") +
+            " · Ollama"
+        );
+
+        await loadChats();
+
+        if (conversationId) {
+
+            try {
+
+                await openChat(conversationId);
+
+            } catch {
+
+                conversationId = null;
+
+                localStorage.removeItem(ACTIVE_KEY);
+
+                showWelcome();
+            }
+
+        } else {
+
+            showWelcome();
+        }
+
+    } catch (error) {
+
+        setSystemStatus("NOVA Backend Offline");
+
+        setStatus(
+            "Cannot connect to NOVA backend. " + error.message
+        );
+    }
+}
+
+
+initializeNOVA();
+
+
+/* =========================================================
+   GLOBAL NOVA CONTROLS
+========================================================= */
+
+window.NOVA = {
+
+    newChat,
+
+    sendMessage,
+
+    openChat,
+
+    loadChats,
+
+    uploadDocument,
+
+    loadDocuments,
+
+    openCamera,
+
+    closeCamera,
+
+    startCamera,
+
+    captureCameraPhoto,
+
+    openMemories,
+
+    closeMemories,
+
+    loadMemories,
+
+    speakText,
+
+    speakLatest,
+
+    stopSpeaking,
+
+    toggleVoice,
+
+    toggleMic,
+
+    exportChat
+
+};
+
+</script>
+
+</body>
+</html>
